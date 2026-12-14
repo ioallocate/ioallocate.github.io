@@ -16,6 +16,7 @@
       <nav>
         <a href="#home">home</a>
         <a href="#projects">projects</a>
+        <a href="#writeups">writeups</a>
         <a href="#contact">contact</a>
       </nav>
     </aside>
@@ -56,6 +57,63 @@
               <p>speeds up and makes the process of creating bin2bin packers/obfuscators way easier.</p>
             </li>
           </ul>
+        </section>
+
+        <section id="writeups" hidden>
+          <h2>writeups</h2>
+          <ul>
+            <li>
+              <a href="#rhpt">Rear-Hemisphere Panic Turn</a>
+              <p>a server-side approach to catching closet cheaters through their reaction to a silent rear threat.</p>
+            </li>
+          </ul>
+        </section>
+
+        <section id="rhpt" hidden>
+          <h2>Rear-Hemisphere Panic Turn</h2>
+          <p><a href="#writeups">&larr; all writeups</a></p>
+          <p>This paper will cover a specific behavior pattern of game cheaters who utilize wallhacks.</p>
+          <p>Game cheaters tend to move directly toward the enemy, which is why this works.</p>
+          <p>Catching cheaters via the client has been the traditional path for a decade or more, deploying anti-tampers and anti-cheats ranging from ring 3 to ring 2, from minifilters to hypervisors. But in recent years, this has been drastically changing due to engineers implementing the reasoning for those detections directly on the server.</p>
+          <p>By "implementing the reasoning for those detections," I mean that client-based solutions try to cover or stop the problem directly, but not at its core. This is comparable to applying patches all over your skin to protect against bad bacteria; this stops it at the topmost layer instead of actually preparing and strengthening your body against specific kinds of bad bacteria.</p>
+          <p>Even with this evolution of server-sided detection for wallhacks, ESP, triggerbots, and whatnot, closet cheaters are still in the lead, and this is because not all aspects of the psychology of those closet cheaters have been covered.</p>
+          <p>This paper introduces the Rear-Hemisphere Panic Turn (RHPT), which covers an aspect of trying to catch those cheaters.</p>
+          <p>The name explains the concept. It stands for the psychological pressure of trying not to act on something that they feel they must act on, effectively causing them to expose themselves.</p>
+          <p>Imagine a cheater walking down a hallway with a split passage ahead. While taking a right turn, the cheater spots an enemy sneaking a flank in. Most cheaters would turn around and wait for them; while this is the dumbest thing to do, this article specifically accounts for players who, on the surface, try to suppress the urge to do exactly what I just described.</p>
+          <p>This article will cover a possible solution for a server to detect these sneaky cheaters who aren't fully oblivious to already existing server-sided mechanisms.</p>
+          <h3>But why do even closet cheaters slip up?</h3>
+          <p>Obviously, nobody is perfect, but cheaters have a tendency to hate losing, and that's ultimately what gives them away. There are blatant cheaters who lock onto heads through walls and subtle cheaters, aka closet cheaters, who try to fool detection systems and deceive their peers by making it look like they just possess good game sense.</p>
+          <p>The flaw is that under pressure, having access to knowledge that you normally wouldn't have changes how you ultimately act.</p>
+          <p>A normal, legit player assumes and plays by clues: footsteps, gunshots, callouts, radar, or timing. A wallhacker is oblivious to those most of the time, not because of their ego (well, yes), but the actual reason is that they don't have to rely on them like legit players do because they already know what is happening and where.</p>
+          <p>The actual psychological reasons I have researched and concluded from multiple papers will be covered here.</p>
+          <p>Human brains are wired to lock onto and focus on objects moving toward us. Even if a cheater tries to focus forward, seeing a cheat indicate an enemy close by hijacks their attention. This is covered in the paper "Attentional Capture by Looming Threats," written by Franconeri &amp; Simons in 2003.</p>
+          <p>Another article, "Ironic Process Theory" ("Don't Think of a Pink Elephant"), written by Wegner in 1994, explains that when you actively try not to react to something, your brain keeps checking on it subconsciously. Under stress, that self-control breaks and you do the exact thing you were trying to avoid: turning back and catching that flank.</p>
+          <p>Ego plays a big role, too. Most cheaters play to win, not to actually make it work in the long term. Winning every round, knowing where the enemy is at all times, and killing them every time is a short-term solution. However, most cheaters' egos are above their skill level; truly advanced cheaters know when not to let their ego get ahead and get killed.</p>
+          <p>In these cases, the Rear-Hemisphere Panic Turn helps blue teamers define a new approach against such types of cheaters, in the following sequence:</p>
+          <ol>
+            <li>The enemy is behind the player (about &gt;110 degrees away from where they are looking) or behind a wall, and completely silent with no clues hinting at them.</li>
+            <li>Given that situation, the next event to happen occurs right before the enemy steps into view: the player swings their camera &gt;110 degrees toward them, trying to make it look like a surroundings check.</li>
+            <li>Next comes the actual giveaway, which explains why this isn't normal prediction. A legit player checking behind them sweeps broadly, whereas the cheater lands straight on the occluded hitbox or the predicted exit path of the enemy until the enemy is no longer occluded.</li>
+          </ol>
+          <p>We define certain rules to process those players:</p>
+          <ul>
+            <li>
+              <p><strong>Were there walls blocking line-of-sight?</strong><br>If the enemy was visible, our ruleset would collapse in further stages of processing.</p>
+            </li>
+            <li>
+              <p><strong>Was the enemy outside the footstep/sound range?</strong><br>We have to be sure that the cheater had no clues or indications pointing toward the enemy.</p>
+            </li>
+            <li>
+              <p><strong>Was the enemy off the minimap/radar?</strong><br>If the enemy was visible on the radar, for example due to recent gunfire flagging them on the radar/minimap, a cheater could orient themselves based on that.</p>
+            </li>
+          </ul>
+          <p>Now to the gunfight behavior itself, aka measuring the turn itself.</p>
+          <p>We do that by checking the two possible areas where the cheater could have aimed: the occluded hitbox, which is a dead giveaway, and the exit path. The latter is more interesting because such turns by themselves do not mean anything. We have to combine factors like their prediction of height. Let's say for the whole match they have been catching enemies by predicting them at head-level height; now the flanking enemy crouches and gives no sound cues away, yet the cheater aims at head level while respecting the crouching condition. This would immediately contrast and conflict with the per-match collected stats, raising a flag.</p>
+          <p>To minimize flagging and monitoring legitimate players, we record every player's baseline. We have to acknowledge that some legit players are paranoid maniacs who check behind them every 10 seconds, maybe while performing a flank themselves.</p>
+          <p>We have to separate those, and it comes down to this question:</p>
+          <blockquote><p>Does the alleged cheater turn around even when they know there's nobody there?</p></blockquote>
+          <p>However, this design has its limits, too, specifically edge cases caused by small maps or obvious chokepoints that are known to be checked even by non-paranoid players.</p>
+          <p>With those limitations acknowledged, you understand that this is not a silver bullet. The best way to integrate such a defense mechanism is to layer it. Pair it with client components, for example, upon multiple flags, make the client component (if it has ring 0 access) perform a system dump containing processes, unbacked memory regions, loaded drivers, etc.</p>
         </section>
 
         <section id="contact" hidden>
